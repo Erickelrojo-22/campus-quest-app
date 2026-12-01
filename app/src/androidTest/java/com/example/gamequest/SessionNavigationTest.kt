@@ -11,6 +11,8 @@ import androidx.navigation.compose.ComposeNavigator
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.testing.TestNavHostController
 import com.example.gamequest.data.session.*
+import com.example.gamequest.data.repository.AuthResult
+import com.example.gamequest.data.repository.TutorSetupRepository
 import com.example.gamequest.ui.navigation.*
 import com.example.gamequest.ui.theme.GamequestTheme
 import kotlinx.coroutines.runBlocking
@@ -55,6 +57,24 @@ class SessionNavigationTest {
         compose.waitForIdle(); assertNull(nav.previousBackStackEntry)
     }
     @Test fun signedOut_abreLogin() { launch(SessionState.SignedOut()); route(Routes.LOGIN) }
+    @Test fun signedOut_puedeConfigurarTutorLocal() {
+        dependencies.tutorSetupRepository = object : TutorSetupRepository {
+            override suspend fun isSetupRequired() = true
+            override suspend fun configureTutor(nombres: String, correo: String, carrera: String, contrasena: String): AuthResult =
+                AuthResult.Error("No se envía el formulario en esta prueba")
+        }
+        launch(SessionState.SignedOut()); route(Routes.LOGIN)
+        compose.onNodeWithText("Configurar tutor de este dispositivo").performClick()
+        route(Routes.LOCAL_TUTOR_SETUP)
+        compose.onNodeWithText("Configurar tutor local").assertIsDisplayed()
+        compose.runOnIdle { assertEquals(Routes.LOGIN, nav.previousBackStackEntry?.destination?.route) }
+    }
+    @Test fun signedOut_sinTutorSetup_noAbreLaRutaLocal() {
+        launch(SessionState.SignedOut()); route(Routes.LOGIN)
+        compose.onNodeWithText("Configurar tutor de este dispositivo").assertDoesNotExist()
+        compose.runOnIdle { nav.navigate(Routes.LOCAL_TUTOR_SETUP) }
+        route(Routes.LOGIN)
+    }
     @Test fun recoveryRequired_muestraReintento() {
         launch(SessionState.RecoveryRequired("No hay copia local"))
         compose.onNodeWithText("Reintentar").performClick(); compose.runOnIdle { assertEquals(1,retries) }

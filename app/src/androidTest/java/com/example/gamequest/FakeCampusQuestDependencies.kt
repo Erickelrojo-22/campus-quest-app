@@ -11,6 +11,7 @@ import com.example.gamequest.data.preferences.*
 import com.example.gamequest.data.remote.*
 import com.example.gamequest.data.repository.AuthRepository
 import com.example.gamequest.data.repository.DefaultAuthRepository
+import com.example.gamequest.data.repository.TutorSetupRepository
 import com.example.gamequest.data.session.SessionCoordinator
 import com.example.gamequest.util.SoundEffectManager
 import kotlinx.coroutines.*
@@ -19,6 +20,7 @@ import org.json.JSONObject
 
 /** Disposable fixtures; no object here constructs a production HTTP client. */
 class FakeCampusQuestDependencies(context: Context, val db: AppDatabase = Room.inMemoryDatabaseBuilder(context,AppDatabase::class.java).build()) : CampusQuestDependencies, AutoCloseable {
+    override var tutorSetupRepository: TutorSetupRepository? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val preferences = MutableStateFlow(UserPreferences())
     override val preferencesRepository = object : DataStoreUserPreferencesRepository() {

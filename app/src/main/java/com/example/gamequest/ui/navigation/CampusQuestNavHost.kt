@@ -105,7 +105,9 @@ fun CampusQuestNavGraph(navController: NavHostController, sessionState: SessionS
     val entry by navController.currentBackStackEntryAsState()
     val route = entry?.destination?.route
     var lastUserId by rememberSaveable { mutableStateOf<Int?>(null) }
-    val publicRoutes = setOf(Routes.SPLASH, Routes.LOGIN, Routes.REGISTER)
+    val signedOutRoutes = setOf(Routes.LOGIN, Routes.REGISTER) +
+        if (container.tutorSetupRepository != null) setOf(Routes.LOCAL_TUTOR_SETUP) else emptySet()
+    val publicRoutes = signedOutRoutes + Routes.SPLASH
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
     val reason = (sessionState as? SessionState.SignedOut)?.reason
     LaunchedEffect(reason) { reason?.let { snackbar.showSnackbar(it) } }
@@ -121,7 +123,7 @@ fun CampusQuestNavGraph(navController: NavHostController, sessionState: SessionS
             }
             is SessionState.SignedOut -> {
                 lastUserId = null
-                if (route != null && route != Routes.LOGIN && route != Routes.REGISTER) replaceRoot(Routes.LOGIN)
+                if (route != null && route !in signedOutRoutes) replaceRoot(Routes.LOGIN)
             }
             is SessionState.Authenticated -> {
                 if (route != null) {
